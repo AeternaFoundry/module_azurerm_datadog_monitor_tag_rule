@@ -41,6 +41,22 @@ EOT
       })))
     })))
   }))
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitor_tag_rules : (
+        v.log == null || alltrue([for item in v.log : (item.filter == null || alltrue([for item in item.filter : (contains(["Exclude", "Include"], item.action))]))])
+      )
+    ])
+    error_message = "must be one of: Exclude, Include"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitor_tag_rules : (
+        v.metric == null || alltrue([for item in v.metric : (item.filter == null || alltrue([for item in item.filter : (contains(["Exclude", "Include"], item.action))]))])
+      )
+    ])
+    error_message = "must be one of: Exclude, Include"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
