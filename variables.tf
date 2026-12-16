@@ -55,10 +55,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.datadog_monitor_tag_rules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.datadog_monitor_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitor_tag_rules : (
         v.log == null || alltrue([for item in v.log : (item.filter == null || alltrue([for item in item.filter : (contains(["Exclude", "Include"], item.action))]))])
       )
     ])
-    error_message = "must be one of: Exclude, Include"
+    error_message = "must be one of: \"Exclude\", \"Include\""
   }
   validation {
     condition = alltrue([
@@ -66,8 +74,7 @@ EOT
         v.metric == null || alltrue([for item in v.metric : (item.filter == null || alltrue([for item in item.filter : (contains(["Exclude", "Include"], item.action))]))])
       )
     ])
-    error_message = "must be one of: Exclude, Include"
+    error_message = "must be one of: \"Exclude\", \"Include\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
